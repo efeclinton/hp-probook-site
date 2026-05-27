@@ -917,8 +917,8 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
 
         <div class="sm:col-span-2 sticky bottom-0 -mx-6 border-t border-line bg-white px-6 pt-4">
           <button type="submit" class="inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white transition hover:bg-neutral-800">
-            Continue to Payment
-          </button>
+              Place Order
+            </button>
         </div>
       </form>
     </div>
@@ -950,6 +950,7 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     const cartOverlay = document.getElementById('cart-overlay');
     const checkoutModal = document.getElementById('checkout-modal');
     const checkoutForm = document.getElementById('checkout-form');
+    const submitButton = checkoutForm.querySelector('button[type="submit"]');
     const cartBadge = document.getElementById('cart-count-badge');
     const cartQtyNode = document.getElementById('cart-qty');
     const cartLineTotalNode = document.getElementById('cart-line-total');
@@ -1541,12 +1542,23 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     checkoutForm.addEventListener('submit', async (event) => {
       event.preventDefault();
 
+      // Prevent duplicate submissions
+      if (submitButton && submitButton.disabled) return;
+
       if (cartQty === 0) {
         showOrderToast('Your cart is empty. Add an item first.');
         return;
       }
 
       trackMetaInitiateCheckout();
+
+      // Provide a smooth UX: disable the submit button and show a loading state
+      const originalBtnText = submitButton ? submitButton.textContent : '';
+      if (submitButton) {
+        submitButton.disabled = true;
+        submitButton.textContent = 'Placing...';
+        submitButton.setAttribute('aria-busy', 'true');
+      }
 
       const formData = new FormData(checkoutForm);
       formData.set('product', PRODUCT_NAME);
@@ -1567,16 +1579,24 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
         }
       } catch (error) {
         showOrderToast('Unable to submit order right now. Please try again.');
+        if (submitButton) {
+          submitButton.disabled = false;
+          submitButton.textContent = originalBtnText || 'Place Order';
+          submitButton.removeAttribute('aria-busy');
+        }
         return;
       }
 
+      // Successful submission — clear cart, reset form and redirect to order confirmation
       cartQty = 0;
       saveCart();
       renderCart();
       checkoutForm.reset();
       closeCheckout();
       closeCart();
-      window.location.href = 'https://paystack.shop/pay/3y-cqkhkc5';
+      // If running locally via file:// use the local thankyou page, otherwise use live clean URL
+      const redirectTarget = window.location.protocol === 'file:' ? 'thankyou.html' : '/hp/thankyou';
+      window.location.href = redirectTarget;
     });
 
     const OFFER_END_TIME_KEY = 'offerEndTime';

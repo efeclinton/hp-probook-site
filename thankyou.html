@@ -121,7 +121,7 @@ fbq('track', 'Purchase', {
         </div>
 
         <div class="mt-8 flex flex-wrap gap-3">
-          <a href="/hp/" class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white transition hover:bg-neutral-800">
+          <a id="back-to-home" href="#" class="inline-flex min-h-[48px] items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white transition hover:bg-neutral-800">
             Back to Home
           </a>
           <a href="/hp/#reviews" class="inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-white px-6 text-sm font-bold text-ink transition hover:border-ink">
@@ -132,4 +132,15 @@ fbq('track', 'Purchase', {
     </div>
   </main>
 </body>
+<script>
+  (function() {
+    var back = document.getElementById('back-to-home');
+    if (!back) return;
+    back.addEventListener('click', function (e) {
+      e.preventDefault();
+      var target = window.location.protocol === 'file:' ? 'index.html#top' : '/hp/#top';
+      window.location.href = target;
+    });
+  })();
+</script>
 </html>
