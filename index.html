@@ -39,20 +39,129 @@
     };
   </script>
   <style>
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
     html {
       scroll-behavior: smooth;
     }
 
     body {
+      overflow-x: hidden;
       background:
         radial-gradient(circle at top left, rgba(15, 159, 110, 0.10), transparent 28%),
         linear-gradient(180deg, #ffffff 0%, #f8f6f1 100%);
+    }
+
+    header,
+    main,
+    section,
+    aside,
+    footer,
+    form {
+      max-width: 100%;
+    }
+
+    img,
+    video {
+      max-width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    iframe,
+    svg {
+      max-width: 100%;
+    }
+
+    #main-media-shell,
+    #thumbnail-strip {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    #thumbnail-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding-bottom: 4px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: thin;
+    }
+
+    #thumbnail-strip > button {
+      flex-shrink: 0;
+      flex-basis: calc((100% - 24px) / 4);
+      min-width: calc((100% - 24px) / 4);
     }
 
     .thumb-active {
       border-color: #111111;
       transform: translateY(-2px);
       box-shadow: 0 12px 30px rgba(17, 17, 17, 0.14);
+    }
+
+    .thumb-play-wrap {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    .thumb-play-icon {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(17, 17, 17, 0.32);
+      color: #fff;
+      font-size: 1.25rem;
+      pointer-events: none;
+      transition: background 0.2s;
+    }
+
+    button:hover .thumb-play-icon {
+      background: rgba(17, 17, 17, 0.5);
+    }
+
+    #main-media-shell {
+      position: relative;
+      width: 100%;
+      overflow: visible;
+    }
+
+    #product-gallery > div {
+      overflow-x: clip;
+    }
+
+    #product-gallery > div > * {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
+    #main-video {
+      position: relative;
+      z-index: 10;
+      pointer-events: auto;
+    }
+
+    #product-gallery.video-interaction-mode {
+      overflow: visible;
+    }
+
+    #main-image-button {
+      position: relative;
+      z-index: 5;
+    }
+
+    #main-image-caption {
+      pointer-events: none;
     }
 
     .reveal {
@@ -65,7 +174,170 @@
       backdrop-filter: blur(14px);
       background: rgba(255, 255, 255, 0.86);
     }
+
+    .review-carousel-wrap {
+      position: relative;
+      isolation: isolate;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+    }
+
+    .review-carousel-wrap::before,
+    .review-carousel-wrap::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 44px;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 0.95;
+    }
+
+    .review-carousel-wrap::before {
+      left: 0;
+      background: linear-gradient(90deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .review-carousel-wrap::after {
+      right: 0;
+      background: linear-gradient(270deg, #ffffff 0%, rgba(255, 255, 255, 0) 100%);
+    }
+
+    .review-carousel {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc(100% - 0.5rem);
+      gap: 1rem;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 0.25rem;
+      padding-bottom: 0.4rem;
+      scrollbar-width: thin;
+      scrollbar-color: #d6d3cd transparent;
+    }
+
+    .review-carousel::-webkit-scrollbar {
+      height: 8px;
+    }
+
+    .review-carousel::-webkit-scrollbar-thumb {
+      border-radius: 999px;
+      background: #d6d3cd;
+    }
+
+    .review-slide {
+      scroll-snap-align: start;
+      min-width: 0;
+    }
+
+    .review-card {
+      transition: transform 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-3px);
+      border-color: #d8d5cc;
+      box-shadow: 0 14px 36px rgba(17, 17, 17, 0.08);
+    }
+
+    .rating-filter-row {
+      width: 100%;
+      border-radius: 0.85rem;
+      padding: 0.3rem 0.35rem;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 180ms ease, color 180ms ease, transform 180ms ease;
+    }
+
+    .rating-filter-row:hover {
+      background: #f6f6f4;
+      transform: translateX(1px);
+    }
+
+    .rating-filter-row.is-active {
+      background: #f0ece3;
+      color: #111111;
+      font-weight: 700;
+    }
+
+    .rating-filter-row.is-active .rating-fill {
+      filter: saturate(1.15);
+    }
+
+    .reviews-transition {
+      animation: reviewsSwap 260ms ease;
+    }
+
+    @keyframes reviewsSwap {
+      from {
+        opacity: 0.2;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .review-load-in {
+      animation: reviewReveal 320ms ease both;
+    }
+
+    @keyframes reviewReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (min-width: 640px) {
+      .review-carousel {
+        grid-auto-columns: calc((100% - 1rem) / 2);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .review-carousel {
+        grid-auto-columns: calc((100% - 2rem) / 3);
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .review-carousel {
+        grid-auto-columns: calc((100% - 3rem) / 4);
+      }
+    }
+
+    @media (min-width: 1536px) {
+      .review-carousel {
+        grid-auto-columns: calc((100% - 4rem) / 5);
+      }
+    }
   </style>
+<!-- Meta Pixel Code --><script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1908689133025013');
+fbq('track', 'PageView');
+</script><noscript>
+<img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
+</noscript>
+<!-- End Meta Pixel Code -->
 </head>
 <body class="font-sans text-ink antialiased">
   <div class="min-h-screen">
@@ -99,63 +371,81 @@
     </header>
 
     <main id="top">
-      <section class="relative overflow-hidden">
+      <section id="product-gallery" class="relative overflow-hidden">
         <div class="mx-auto grid max-w-7xl gap-10 px-4 pb-12 pt-8 sm:px-6 lg:grid-cols-[1.08fr_0.92fr] lg:px-8 lg:pb-20 lg:pt-12">
           <div class="reveal">
             <div class="rounded-[2rem] border border-white/80 bg-white p-4 shadow-soft sm:p-5">
-              <button
-                type="button"
-                id="main-image-button"
-                class="group relative block overflow-hidden rounded-[1.5rem] bg-mist"
-                aria-label="Open product image in lightbox"
-              >
-                <img
-                  id="main-image"
-                  src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80"
-                  alt="HP ProBook 11 G2 x360 open on a study desk"
-                  class="h-[320px] w-full rounded-[1.5rem] object-cover transition duration-500 group-hover:scale-[1.02] sm:h-[460px]"
-                />
-                <div class="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/45 via-black/10 to-transparent p-5 text-white">
-                  <div>
-                    <p class="text-xs font-semibold uppercase tracking-[0.25em] text-white/80">Touchscreen + x360</p>
-                    <p class="mt-1 text-lg font-semibold">Tap, fold, type, present</p>
+              <div id="main-media-shell" class="relative rounded-[1.5rem] bg-mist">
+                <!-- Image view (clickable for lightbox) -->
+                <button
+                  type="button"
+                  id="main-image-button"
+                  class="group relative block w-full overflow-hidden rounded-[1.5rem] bg-mist"
+                  aria-label="Open product image in lightbox"
+                >
+                  <img
+                    id="main-image"
+                    src="img1.png"
+                    alt="HP ProBook 11 G2 x360 open on a study desk"
+                    class="h-[320px] w-full rounded-[1.5rem] object-cover transition duration-500 group-hover:scale-[1.02] sm:h-[460px]"
+                  />
+                  <div class="absolute inset-x-0 bottom-0 flex items-end justify-between bg-gradient-to-t from-black/45 via-black/10 to-transparent p-5 text-white" id="main-image-caption">
+                    <div>
+                      <p class="text-xs font-semibold uppercase tracking-[0.25em] text-white/80">Touchscreen + x360</p>
+                      <p class="mt-1 text-lg font-semibold">Tap, fold, type, present</p>
+                    </div>
+                    <span class="rounded-full border border-white/40 bg-white/15 px-3 py-2 text-xs font-semibold backdrop-blur">Tap to zoom</span>
                   </div>
-                  <span class="rounded-full border border-white/40 bg-white/15 px-3 py-2 text-xs font-semibold backdrop-blur">Tap to zoom</span>
-                </div>
-              </button>
+                </button>
+                <!-- Video view (outside button so controls are not blocked) -->
+                <video
+                  id="main-video"
+                  class="hidden h-[320px] w-full rounded-[1.5rem] object-cover sm:h-[460px]"
+                  controls
+                  playsinline
+                  preload="metadata"
+                >
+                  <source src="video1.mp4" type="video/mp4" />
+                </video>
+              </div>
 
               <div id="thumbnail-strip" class="mt-4 grid grid-cols-4 gap-3">
                 <button
                   type="button"
                   class="thumb-active overflow-hidden rounded-2xl border-2 border-line bg-white transition"
-                  data-image="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80"
-                  data-alt="HP ProBook 11 G2 x360 open on a study desk"
+                  data-video="video1.mp4"
+                  data-alt="Watch product video"
                 >
-                  <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=500&q=80" alt="Front laptop angle" class="h-20 w-full object-cover sm:h-24" />
+                  <div class="thumb-play-wrap">
+                    <video class="h-20 w-full object-cover sm:h-24" preload="metadata" muted playsinline style="pointer-events:none;">
+                      <source src="video1.mp4" type="video/mp4" />
+                    </video>
+                    <div class="thumb-play-icon">&#9654;</div>
+                  </div>
                 </button>
                 <button
                   type="button"
                   class="overflow-hidden rounded-2xl border-2 border-line bg-white transition"
-                  data-image="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=1200&q=80"
+                  data-image="img2.png"
                   data-alt="Laptop in tent mode on a work surface"
                 >
-                  <img src="https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=500&q=80" alt="Tent mode view" class="h-20 w-full object-cover sm:h-24" />
+                  <img src="img2.png" alt="Tent mode view" class="h-20 w-full object-cover sm:h-24" />
                 </button>
                 <button
                   type="button"
                   class="overflow-hidden rounded-2xl border-2 border-line bg-white transition"
-                  data-image="https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=1200&q=80"
+                  data-image="img3.png"
                   data-alt="Laptop showing touchscreen interaction"
                 >
-                  <img src="https://images.unsplash.com/photo-1525547719571-a2d4ac8945e2?auto=format&fit=crop&w=500&q=80" alt="Touchscreen interaction" class="h-20 w-full object-cover sm:h-24" />
+                  <img src="img3.png" alt="Touchscreen interaction" class="h-20 w-full object-cover sm:h-24" />
                 </button>
                 <button
                   type="button"
                   class="overflow-hidden rounded-2xl border-2 border-line bg-white transition"
-                  data-image="https://images.unsplash.com/photo-1484788984921-03950022c9ef?auto=format&fit=crop&w=1200&q=80"
+                  data-image="img1.png"
                   data-alt="Compact laptop packed for study or travel"
                 >
-                  <img src="https://images.unsplash.com/photo-1484788984921-03950022c9ef?auto=format&fit=crop&w=500&q=80" alt="Portable laptop setup" class="h-20 w-full object-cover sm:h-24" />
+                  <img src="img1.png" alt="Portable laptop setup" class="h-20 w-full object-cover sm:h-24" />
                 </button>
               </div>
             </div>
@@ -196,15 +486,19 @@
                 <span class="rounded-full border border-line px-3 py-1 text-xs font-semibold text-neutral-600">UK Used / Refurbished</span>
               </div>
 
-              <div class="mt-7 flex items-end gap-4">
-                <div>
+              <div class="mt-7 flex flex-wrap items-start gap-3 overflow-hidden sm:items-end sm:gap-4">
+                <div class="min-w-0 flex-1 max-w-full">
                   <p class="text-xs font-semibold uppercase tracking-[0.25em] text-neutral-500">Today&apos;s Price</p>
-                  <div class="mt-2 flex items-center gap-3">
-                      <span class="text-4xl font-extrabold tracking-tight text-ink">N150,000</span>
+                  <div class="mt-2 flex flex-wrap items-center gap-3 max-w-full">
+                    <span class="text-4xl font-extrabold tracking-tight text-ink">N150,000</span>
+                    <span class="inline-flex max-w-full items-center rounded-full bg-[#e7f7ef] px-3 py-1 text-xs font-bold text-accent sm:text-sm">🚚 Free Delivery</span>
                     <span class="text-lg font-semibold text-neutral-400 line-through">N200,000</span>
                   </div>
+                  <p class="mt-2 max-w-full text-sm leading-6 text-neutral-700">Free delivery anywhere in Nigeria. No extra charges.</p>
                 </div>
-                <div class="rounded-2xl bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">Save N50,000 today</div>
+                <div class="w-full max-w-full overflow-hidden rounded-2xl bg-accent/10 px-4 py-3 text-sm font-semibold text-accent sm:w-auto">
+                  Save N50,000 today
+                </div>
               </div>
 
               <ul class="mt-8 space-y-3 text-sm text-neutral-700 sm:text-base">
@@ -219,6 +513,7 @@
                 <button
                   type="button"
                   data-action="add-to-cart"
+                  onclick="trackMetaAddToCart()"
                   class="inline-flex min-h-[56px] items-center justify-center rounded-full bg-ink px-6 py-4 text-base font-bold text-white transition hover:bg-neutral-800"
                 >
                   Add to Cart
@@ -270,32 +565,39 @@
                 </div>
               </div>
 
-              <div class="mt-6 space-y-3">
-                <div class="grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600">
+              <div id="rating-filter-group" class="mt-6 space-y-2">
+                <button type="button" class="rating-filter-row grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600" data-rating-filter="5" aria-label="Filter by 5 star reviews">
                   <span>5★</span>
-                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="h-full w-[72%] rounded-full bg-gold"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="rating-fill h-full w-[72%] rounded-full bg-gold"></div></div>
                   <span class="text-right">72%</span>
-                </div>
-                <div class="grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600">
+                </button>
+                <button type="button" class="rating-filter-row grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600" data-rating-filter="4" aria-label="Filter by 4 star reviews">
                   <span>4★</span>
-                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="h-full w-[19%] rounded-full bg-gold"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="rating-fill h-full w-[19%] rounded-full bg-gold"></div></div>
                   <span class="text-right">19%</span>
-                </div>
-                <div class="grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600">
+                </button>
+                <button type="button" class="rating-filter-row grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600" data-rating-filter="3" aria-label="Filter by 3 star reviews">
                   <span>3★</span>
-                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="h-full w-[6%] rounded-full bg-gold"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="rating-fill h-full w-[6%] rounded-full bg-gold"></div></div>
                   <span class="text-right">6%</span>
-                </div>
-                <div class="grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600">
+                </button>
+                <button type="button" class="rating-filter-row grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600" data-rating-filter="2" aria-label="Filter by 2 star reviews">
                   <span>2★</span>
-                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="h-full w-[2%] rounded-full bg-gold"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="rating-fill h-full w-[2%] rounded-full bg-gold"></div></div>
                   <span class="text-right">2%</span>
-                </div>
-                <div class="grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600">
+                </button>
+                <button type="button" class="rating-filter-row grid grid-cols-[34px_1fr_34px] items-center gap-3 text-sm text-neutral-600" data-rating-filter="1" aria-label="Filter by 1 star reviews">
                   <span>1★</span>
-                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="h-full w-[1%] rounded-full bg-gold"></div></div>
+                  <div class="h-2 overflow-hidden rounded-full bg-mist"><div class="rating-fill h-full w-[1%] rounded-full bg-gold"></div></div>
                   <span class="text-right">1%</span>
-                </div>
+                </button>
+              </div>
+
+              <div class="mt-4 flex flex-wrap items-center gap-3">
+                <button id="all-reviews-filter" type="button" class="inline-flex min-h-[40px] items-center justify-center rounded-full border border-line bg-white px-4 py-2 text-xs font-bold uppercase tracking-[0.12em] text-ink transition hover:border-ink">
+                  All reviews
+                </button>
+                <p id="review-filter-status" class="text-xs font-semibold text-neutral-500">Showing all reviews</p>
               </div>
 
               <div class="mt-6 flex flex-wrap gap-2 text-xs font-semibold text-neutral-600">
@@ -305,174 +607,33 @@
               </div>
             </div>
 
-            <div class="space-y-4">
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">AE</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Amaka E.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Lagos on 12 March 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★★★</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for school</p>
-                  </div>
-                </div>
-                  <p class="mt-4 text-sm leading-7 text-neutral-700">Bought it for my daughter. Small but very handy, and it starts fast. Good for assignments and classes.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> fast startup, easy to carry</p>
-                  <p><span class="font-semibold text-ink">Condition:</span> clean UK used unit</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>24 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
+            <div class="space-y-5">
+              <div class="review-carousel-wrap">
+                <div id="review-carousel" class="review-carousel" aria-label="Customer reviews carousel"></div>
+              </div>
 
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">CO</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Chinedu O.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Aba on 2 February 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★★★</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for business</p>
-                  </div>
-                </div>
-                <p class="mt-4 text-sm leading-7 text-neutral-700">Using it for invoices and Excel in my shop. So far so good. Battery is okay, not amazing.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> value for money</p>
-                  <p><span class="font-semibold text-ink">Packaging:</span> well packed on delivery</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>17 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
+              <button
+                id="see-more-reviews"
+                type="button"
+                class="inline-flex min-h-[50px] items-center justify-center rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-ink"
+              >
+                See more reviews
+              </button>
 
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">SM</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Sadiq M.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Kano on 25 January 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★★★</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for remote work</p>
-                  </div>
+              <div id="expanded-reviews" class="hidden rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5 sm:p-6">
+                <div class="flex items-center justify-between gap-4">
+                  <h3 class="text-xl font-bold text-ink">More customer feedback</h3>
+                  <span id="review-count-chip" class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-neutral-600">0 shown</span>
                 </div>
-                <p class="mt-4 text-sm leading-7 text-neutral-700">The touchscreen is nice and fold mode is actually useful. Mine had small scratches but nothing serious.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> x360 hinge, SSD speed</p>
-                  <p><span class="font-semibold text-ink">Minor downside:</span> small wear on casing</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>13 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
-
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">BA</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Bolanle A.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Ibadan on 7 January 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★★☆</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for browsing + office</p>
-                  </div>
-                </div>
-                <p class="mt-4 text-sm leading-7 text-neutral-700">Asked for video first and what I got matched it. Fine for Word, Excel and normal browsing.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> honest description</p>
-                  <p><span class="font-semibold text-ink">Minor downside:</span> speakers are average</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>9 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
-
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">TO</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Tosin O.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Abuja on 18 February 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★☆☆</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for basic work</p>
-                  </div>
-                </div>
-                <p class="mt-4 text-sm leading-7 text-neutral-700">It works, but battery goes down faster than I expected. Still okay if you mostly use it plugged in. Was expecting up to 6 hours usage but only last for like 3 and half.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> smooth for normal tasks</p>
-                  <p><span class="font-semibold text-ink">Minor downside:</span> battery just average</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>6 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
-
-              <article class="reveal rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5">
-                <div class="flex items-start justify-between gap-4">
-                  <div class="flex items-start gap-3">
-                    <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">MN</div>
-                    <div>
-                      <div class="flex flex-wrap items-center gap-2">
-                        <p class="font-bold text-ink">Musa N.</p>
-                        <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
-                      </div>
-                      <p class="mt-1 text-xs text-neutral-500">Reviewed in Kaduna on 30 January 2026</p>
-                    </div>
-                  </div>
-                  <div class="text-right">
-                    <div class="text-gold">★★★☆☆</div>
-                    <p class="mt-1 text-xs text-neutral-500">Used for browsing</p>
-                  </div>
-                </div>
-                <p class="mt-4 text-sm leading-7 text-neutral-700">Not bad. It does what I need, but the speaker is not loud and the body has a few marks. Fair for the price though.</p>
-                <div class="mt-4 grid gap-2 text-sm text-neutral-600 sm:grid-cols-2">
-                  <p><span class="font-semibold text-ink">What I liked:</span> decent speed</p>
-                  <p><span class="font-semibold text-ink">Minor downside:</span> speaker and body marks</p>
-                </div>
-                <div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500">
-                  <span>4 people found this helpful</span>
-                  <span>Helpful</span>
-                </div>
-              </article>
+                <div id="expanded-review-list" class="mt-5 space-y-4"></div>
+                <button
+                  id="load-more-reviews"
+                  type="button"
+                  class="mt-5 inline-flex min-h-[48px] items-center justify-center rounded-full border border-line bg-white px-5 py-3 text-sm font-bold text-ink transition hover:border-ink"
+                >
+                  Load more reviews
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -547,6 +708,10 @@
             <div class="reveal rounded-[1.75rem] bg-mist p-6">
               <p class="text-sm font-bold uppercase tracking-[0.18em] text-accent">Physical Store Trust</p>
               <p class="mt-4 text-base leading-7 text-neutral-700">Real business, real people, real support. You can speak with us directly and request visual confirmation before dispatch.</p>
+              <p class="mt-3 flex items-start gap-2 text-sm text-neutral-500">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mt-0.5 h-4 w-4 shrink-0 text-accent" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd"/></svg>
+                3, Adepele Street, Computer Village, Ikeja Lagos
+              </p>
             </div>
           </div>
         </div>
@@ -630,6 +795,7 @@
         <button
           type="button"
           data-action="add-to-cart"
+          onclick="trackMetaAddToCart()"
           class="inline-flex min-h-[50px] items-center justify-center rounded-full border border-line bg-white px-4 text-xs font-bold text-ink"
         >
           Add to Cart
@@ -699,7 +865,7 @@
         <button type="button" data-action="close-checkout" class="rounded-full border border-line px-4 py-2 text-sm font-semibold text-ink">Close</button>
       </div>
 
-      <form id="checkout-form" class="grid flex-1 gap-6 overflow-y-auto px-6 py-6 sm:grid-cols-2">
+      <form id="checkout-form" method="POST" action="https://formspree.io/f/mgodwpke" class="grid flex-1 gap-6 overflow-y-auto px-6 py-6 sm:grid-cols-2">
         <label class="text-sm font-semibold text-neutral-700">Full Name
           <input required name="fullName" type="text" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Your full name" />
         </label>
@@ -710,17 +876,10 @@
           <input required name="address" type="text" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Street, area, landmark" />
         </label>
         <label class="text-sm font-semibold text-neutral-700">City / State
-          <input required name="city" type="text" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Lagos, Abuja..." />
-        </label>
-        <label class="text-sm font-semibold text-neutral-700">Payment Method
-          <select required name="payment" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink">
-            <option value="" selected disabled>Select payment method</option>
-            <option value="bank-transfer">Bank Transfer</option>
-            <option value="card-payment">Card Payment</option>
-          </select>
+          <input required name="cityState" type="text" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Lagos, Abuja..." />
         </label>
         <label class="text-sm font-semibold text-neutral-700 sm:col-span-2">Order Note (optional)
-          <textarea name="note" rows="3" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Any delivery instructions"></textarea>
+          <textarea name="orderNote" rows="3" class="mt-2 w-full rounded-xl border border-line px-4 py-3 text-sm font-medium text-ink outline-none ring-0 focus:border-ink" placeholder="Any delivery instructions"></textarea>
         </label>
 
         <div class="sm:col-span-2 rounded-2xl border border-line bg-mist p-4">
@@ -784,8 +943,252 @@
     const openCartButtons = Array.from(document.querySelectorAll('[data-action="open-cart"]'));
     const closeCartButtons = Array.from(document.querySelectorAll('[data-action="close-cart"]'));
     const closeCheckoutButtons = Array.from(document.querySelectorAll('[data-action="close-checkout"]'));
+    const reviewCarouselNode = document.getElementById('review-carousel');
+    const seeMoreReviewsButton = document.getElementById('see-more-reviews');
+    const expandedReviewsNode = document.getElementById('expanded-reviews');
+    const expandedReviewListNode = document.getElementById('expanded-review-list');
+    const loadMoreReviewsButton = document.getElementById('load-more-reviews');
+    const reviewCountChip = document.getElementById('review-count-chip');
+    const ratingFilterButtons = Array.from(document.querySelectorAll('[data-rating-filter]'));
+    const allReviewsFilterButton = document.getElementById('all-reviews-filter');
+    const reviewFilterStatusNode = document.getElementById('review-filter-status');
+
+    const REVIEW_BATCH_SIZE = 6;
+    let expandedReviewCount = 0;
+    let activeRatingFilter = null;
+    let filteredReviews = [];
+
+    const REVIEWS = [
+      { name: 'Amaka E.', location: 'Lagos', date: '12 March 2026', rating: 5, text: 'Bought it for my daughter. Small but very handy, and it starts fast. Good for assignments and classes.', tags: ['Good for school work', 'Fast startup'], useCase: 'Used for school', helpful: 24 },
+      { name: 'Chinedu O.', location: 'Aba', date: '2 February 2026', rating: 5, text: 'Using it for invoices and Excel in my shop. So far so good. Battery is okay, not amazing.', tags: ['Value for money', 'Well packed on delivery'], useCase: 'Used for business', helpful: 17 },
+      { name: 'Sadiq M.', location: 'Kano', date: '25 January 2026', rating: 5, text: 'The touchscreen is nice and fold mode is actually useful. Mine had small scratches but nothing serious.', tags: ['x360 hinge', 'SSD speed'], useCase: 'Used for remote work', helpful: 13 },
+      { name: 'Bolanle A.', location: 'Ibadan', date: '7 January 2026', rating: 4, text: 'Asked for video first and what I got matched it. Fine for Word, Excel and normal browsing.', tags: ['Honest description', 'Works for office apps'], useCase: 'Used for browsing + office', helpful: 9 },
+      { name: 'Tosin O.', location: 'Abuja', date: '18 February 2026', rating: 3, text: 'It works, but battery goes down faster than I expected. Still okay if you mostly use it plugged in.', tags: ['Smooth for normal tasks', 'Battery is average'], useCase: 'Used for basic work', helpful: 6 },
+      { name: 'Musa N.', location: 'Kaduna', date: '30 January 2026', rating: 3, text: 'Not bad. It does what I need, but the speaker is not loud and the body has a few marks. Fair for the price though.', tags: ['Decent speed', 'Fair pricing'], useCase: 'Used for browsing', helpful: 4 },
+      { name: 'Ifeanyi U.', location: 'Enugu', date: '19 March 2026', rating: 5, text: 'I mainly use it for lesson plans and Google Docs. Boots quickly and does not freeze when I open many tabs.', tags: ['Good multitasking', 'Teacher friendly'], useCase: 'Used for teaching prep', helpful: 15 },
+      { name: 'Hadiza R.', location: 'Kano', date: '5 March 2026', rating: 4, text: 'Neat machine overall. Keyboard is comfortable for long typing sessions and Zoom meetings are smooth.', tags: ['Comfortable keyboard', 'Great for Zoom'], useCase: 'Used for office tasks', helpful: 10 },
+      { name: 'Emeka N.', location: 'Onitsha', date: '27 February 2026', rating: 5, text: 'This was better than I expected for this price range. Fast enough for stock records and WhatsApp web.', tags: ['Great value', 'Works for inventory'], useCase: 'Used for shop management', helpful: 12 },
+      { name: 'Ruth A.', location: 'Uyo', date: '16 March 2026', rating: 4, text: 'Portable and easy to carry around campus. The hinge feels solid and tablet mode helps when reading PDFs.', tags: ['Portable size', 'Solid hinge'], useCase: 'Used for university work', helpful: 8 },
+      { name: 'David I.', location: 'Port Harcourt', date: '8 March 2026', rating: 5, text: 'Got it for my younger brother. He uses it for coding classes and online tests. No complaints so far.', tags: ['Great for students', 'Runs coding tools'], useCase: 'Used for coding class', helpful: 11 },
+      { name: 'Jumoke L.', location: 'Lagos', date: '22 March 2026', rating: 4, text: 'The touch screen responds well and the screen is clear indoors. Speaker is okay but not very loud.', tags: ['Responsive touchscreen', 'Clear display'], useCase: 'Used for home office', helpful: 7 },
+      { name: 'Abdullahi G.', location: 'Sokoto', date: '11 February 2026', rating: 3, text: 'Works fine for browsing and forms, but battery gives me about four hours with Wi-Fi on.', tags: ['Good for forms', 'Battery could be better'], useCase: 'Used for admin work', helpful: 5 },
+      { name: 'Blessing E.', location: 'Benin City', date: '1 April 2026', rating: 5, text: 'Seller shared a clear condition video before delivery. Received exactly what was shown and it was clean.', tags: ['Trusted seller', 'Accurate condition'], useCase: 'Used for office + browsing', helpful: 14 },
+      { name: 'Segun P.', location: 'Abeokuta', date: '14 March 2026', rating: 4, text: 'Runs Excel, browser and accounting app together without slowing down too much. Good buy for business use.', tags: ['Handles Excel well', 'Business ready'], useCase: 'Used for accounting', helpful: 9 },
+      { name: 'Ngozi C.', location: 'Owerri', date: '4 April 2026', rating: 5, text: 'I needed something affordable for NYSC online applications and CV editing. This did the job perfectly.', tags: ['Affordable option', 'Fast for documents'], useCase: 'Used for NYSC prep', helpful: 6 },
+      { name: 'Yakubu T.', location: 'Jos', date: '10 March 2026', rating: 4, text: 'The machine is compact and starts quickly. There are tiny body marks but nothing that affects usage.', tags: ['Quick boot time', 'Minor wear only'], useCase: 'Used for personal work', helpful: 7 },
+      { name: 'Comfort M.', location: 'Asaba', date: '9 April 2026', rating: 5, text: 'I use it daily for Canva light edits, email, and browser research. Stable and easy to move around.', tags: ['Stable performance', 'Light design tasks'], useCase: 'Used for freelancing', helpful: 8 },
+      { name: 'Francis B.', location: 'Warri', date: '3 March 2026', rating: 3, text: 'Decent laptop, but fan comes on sometimes when many tabs are open. Still okay for my normal office work.', tags: ['Good for office basics'], useCase: 'Used for data entry', helpful: 4 },
+      { name: 'Tochukwu O.', location: 'Nnewi', date: '29 March 2026', rating: 4, text: 'Delivery was fast and packaging was strong. Device came charged and setup was straightforward.', tags: ['Fast delivery', 'Ready out of box'], useCase: 'Used for small business', helpful: 9 },
+      { name: 'Fatima S.', location: 'Abuja', date: '13 April 2026', rating: 5, text: 'Perfect for online classes and assignments. Webcam quality is fair and microphone is clear enough.', tags: ['Online class friendly', 'Good mic clarity'], useCase: 'Used for virtual classes', helpful: 10 },
+      { name: 'Kelvin H.', location: 'Calabar', date: '24 March 2026', rating: 4, text: 'Build quality surprised me for a refurbished unit. Keyboard back-to-back typing feels smooth.', tags: ['Good build quality', 'Comfortable typing'], useCase: 'Used for writing', helpful: 6 },
+      { name: 'Amina K.', location: 'Ilorin', date: '7 April 2026', rating: 5, text: 'Battery lasts enough for my normal day in the shop. I mostly use browser, POS dashboard and WhatsApp web.', tags: ['Shop friendly', 'Reliable daily use'], useCase: 'Used for POS dashboard', helpful: 8 },
+      { name: 'Peter D.', location: 'Makurdi', date: '20 March 2026', rating: 4, text: 'Good speed for invoices and simple reports. Charger gets warm sometimes but no actual issue yet.', tags: ['Fast enough', 'Good for reports'], useCase: 'Used for invoicing', helpful: 5 },
+      { name: 'Mariam Y.', location: 'Kaduna', date: '6 April 2026', rating: 3, text: 'Screen and touch are good, but speakers are just average. I use earphones for videos.', tags: ['Nice screen', 'Average speakers'], useCase: 'Used for streaming + work', helpful: 4 },
+      { name: 'Victor O.', location: 'Lagos', date: '12 April 2026', rating: 5, text: 'I received mine in very clean condition. Opened many browser tabs, Word and Telegram desktop, no hanging.', tags: ['Clean condition', 'No hanging'], useCase: 'Used for productivity', helpful: 11 },
+      { name: 'Zainab M.', location: 'Minna', date: '17 March 2026', rating: 4, text: 'I like the small size and quick startup. Easy to pack in my handbag for meetings.', tags: ['Very portable', 'Quick startup'], useCase: 'Used for field meetings', helpful: 6 },
+      { name: 'Kelechi J.', location: 'Awka', date: '15 April 2026', rating: 5, text: 'Excellent for school portal, PowerPoint and normal research. Touch feature is useful for quick navigation.', tags: ['Great for presentations', 'Useful touch mode'], useCase: 'Used for campus projects', helpful: 9 },
+      { name: 'Tari E.', location: 'Yenagoa', date: '1 March 2026', rating: 4, text: 'Good device for the cost. Hinges feel sturdy and flipping between modes is smooth.', tags: ['Sturdy hinge', 'Smooth fold mode'], useCase: 'Used for presentations', helpful: 7 },
+      { name: 'Maryann P.', location: 'Owerri', date: '9 March 2026', rating: 5, text: 'Needed a backup laptop for remote admin work. Syncs with my tools and runs all my browser dashboards well.', tags: ['Great backup laptop', 'Dashboard friendly'], useCase: 'Used for remote admin', helpful: 8 },
+      { name: 'Bashir A.', location: 'Katsina', date: '30 March 2026', rating: 3, text: 'No major issues. Performance is okay for documents and browsing, just do not expect gaming.', tags: ['Good for basics', 'Not for gaming'], useCase: 'Used for office basics', helpful: 3 },
+      { name: 'Adaobi N.', location: 'Enugu', date: '11 April 2026', rating: 4, text: 'I appreciated the honest explanation before purchase. Device arrived exactly as described.', tags: ['Honest communication', 'As described'], useCase: 'Used for side business', helpful: 6 },
+      { name: 'Paul O.', location: 'Ibadan', date: '18 March 2026', rating: 5, text: 'One week in and everything is smooth. Fast boot, good keyboard and no random shutdown.', tags: ['Stable system', 'Fast boot'], useCase: 'Used for office and email', helpful: 9 },
+      { name: 'Hauwa I.', location: 'Bauchi', date: '22 April 2026', rating: 4, text: 'Laptop is neat and responsive. Battery is moderate but enough for classes when fully charged.', tags: ['Responsive machine', 'Class use friendly'], useCase: 'Used for school projects', helpful: 5 },
+      { name: 'Samuel F.', location: 'Lokoja', date: '5 April 2026', rating: 5, text: 'I run bookkeeping software and browser tabs daily. It has been reliable and very easy to maintain.', tags: ['Reliable daily use', 'Bookkeeping ready'], useCase: 'Used for bookkeeping', helpful: 7 },
+      { name: 'Damilola A.', location: 'Akure', date: '27 March 2026', rating: 4, text: 'Display is bright enough indoors and typing feels good. Great starter laptop for students.', tags: ['Bright display', 'Student starter'], useCase: 'Used for studies', helpful: 6 },
+      { name: 'Rasheed T.', location: 'Ilorin', date: '19 April 2026', rating: 3, text: 'Fair unit overall. Works for forms and daily browsing, though I wish the battery was stronger.', tags: ['Works for forms', 'Fair overall value'], useCase: 'Used for online applications', helpful: 4 },
+      { name: 'Esther U.', location: 'Port Harcourt', date: '8 April 2026', rating: 5, text: 'The compact body and touch mode help with client demos. Happy with the purchase so far.', tags: ['Great for demos', 'Compact body'], useCase: 'Used for client meetings', helpful: 8 },
+      { name: 'Ibrahim Q.', location: 'Maiduguri', date: '2 April 2026', rating: 4, text: 'Runs smoothly for Microsoft Office and web apps. Packaging was safe and delivery updates were clear.', tags: ['Office smoothness', 'Safe packaging'], useCase: 'Used for admin + office', helpful: 5 },
+      { name: 'Nkiru V.', location: 'Aba', date: '26 April 2026', rating: 5, text: 'I can confidently recommend it for people on a budget. You still get good speed and flexibility.', tags: ['Budget friendly', 'Flexible x360 design'], useCase: 'Used for everyday tasks', helpful: 7 }
+    ];
+
+    const assignRatingDistribution = (reviews) => {
+      const sortedByLeastHelpful = [...reviews].sort((a, b) => (a.helpful || 0) - (b.helpful || 0));
+      const lowRatingReviewNames = new Set(sortedByLeastHelpful.slice(0, 9).map((review) => review.name));
+
+      const oneStarNames = new Set(sortedByLeastHelpful.slice(0, 2).map((review) => review.name));
+      const twoStarNames = new Set(sortedByLeastHelpful.slice(2, 5).map((review) => review.name));
+      const threeStarNames = new Set(sortedByLeastHelpful.slice(5, 9).map((review) => review.name));
+
+      return reviews.map((review) => {
+        if (oneStarNames.has(review.name)) {
+          return { ...review, rating: 1 };
+        }
+        if (twoStarNames.has(review.name)) {
+          return { ...review, rating: 2 };
+        }
+        if (threeStarNames.has(review.name)) {
+          return { ...review, rating: 3 };
+        }
+
+        const highConfidenceFive = !lowRatingReviewNames.has(review.name) && (review.helpful || 0) >= 9;
+        return { ...review, rating: highConfidenceFive ? 5 : 4 };
+      });
+    };
+
+    const sortReviewsDefault = (reviews) => [...reviews].sort((a, b) => {
+      const helpfulDelta = (b.helpful || 0) - (a.helpful || 0);
+      if (helpfulDelta !== 0) {
+        return helpfulDelta;
+      }
+
+      return new Date(b.date).getTime() - new Date(a.date).getTime();
+    });
+
+    const REVIEWS_DATA = sortReviewsDefault(assignRatingDistribution(REVIEWS));
 
     const formatNaira = (value) => `N${new Intl.NumberFormat('en-NG').format(value)}`;
+
+    const escapeHtml = (value) => String(value)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+
+    const initialsFromName = (name) => name
+      .split(' ')
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() || '')
+      .join('');
+
+    const starsFromRating = (rating) => {
+      const full = '★'.repeat(Math.max(0, Math.min(5, rating)));
+      const empty = '☆'.repeat(5 - Math.max(0, Math.min(5, rating)));
+      return `${full}${empty}`;
+    };
+
+    const renderReviewCard = (review, mode = 'carousel') => {
+      const tags = Array.isArray(review.tags) ? review.tags : [];
+      const tagsHtml = tags.length
+        ? `<div class="mt-4 flex flex-wrap gap-2 text-xs font-semibold text-neutral-600">${tags.map((tag) => `<span class="rounded-full bg-mist px-3 py-1.5">${escapeHtml(tag)}</span>`).join('')}</div>`
+        : '';
+      const helpfulText = typeof review.helpful === 'number' && review.helpful > 0
+        ? `<div class="mt-4 flex items-center gap-4 text-xs font-semibold text-neutral-500"><span>${review.helpful} people found this helpful</span><span>Helpful</span></div>`
+        : '';
+
+      const articleClasses = mode === 'carousel'
+        ? 'review-card review-slide rounded-[1.5rem] border border-line bg-[#fcfcfb] p-5'
+        : 'review-card rounded-[1.5rem] border border-line bg-white p-5 review-load-in';
+
+      return `
+        <article class="${articleClasses}">
+          <div class="flex items-start justify-between gap-4">
+            <div class="flex items-start gap-3">
+              <div class="flex h-11 w-11 items-center justify-center rounded-full bg-sand text-sm font-bold text-ink">${escapeHtml(initialsFromName(review.name))}</div>
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <p class="font-bold text-ink">${escapeHtml(review.name)}</p>
+                  <span class="rounded-full bg-accent/10 px-2.5 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-accent">Verified Purchase</span>
+                </div>
+                <p class="mt-1 text-xs text-neutral-500">Reviewed in ${escapeHtml(review.location)} on ${escapeHtml(review.date)}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-gold">${starsFromRating(review.rating)}</div>
+              <p class="mt-1 text-xs text-neutral-500">${escapeHtml(review.useCase || 'Used for everyday tasks')}</p>
+            </div>
+          </div>
+          <p class="mt-4 text-sm leading-7 text-neutral-700">${escapeHtml(review.text)}</p>
+          ${tagsHtml}
+          ${helpfulText}
+        </article>
+      `;
+    };
+
+    const renderReviews = (container, reviews, mode = 'carousel') => {
+      container.innerHTML = reviews.map((review) => renderReviewCard(review, mode)).join('');
+    };
+
+    const animateReviewContainer = (container) => {
+      container.classList.remove('reviews-transition');
+      void container.offsetWidth;
+      container.classList.add('reviews-transition');
+    };
+
+    const updateReviewCountChip = () => {
+      reviewCountChip.textContent = `${expandedReviewCount} of ${filteredReviews.length} shown`;
+    };
+
+    const updateFilterStatus = () => {
+      reviewFilterStatusNode.textContent = activeRatingFilter
+        ? `Showing ${activeRatingFilter}★ reviews`
+        : 'Showing all reviews';
+
+      ratingFilterButtons.forEach((button) => {
+        const buttonRating = Number(button.dataset.ratingFilter);
+        button.classList.toggle('is-active', activeRatingFilter === buttonRating);
+      });
+
+      allReviewsFilterButton.classList.toggle('bg-mist', activeRatingFilter === null);
+      allReviewsFilterButton.classList.toggle('border-ink', activeRatingFilter === null);
+    };
+
+    const filterReviews = (rating = null) => {
+      activeRatingFilter = rating;
+      filteredReviews = activeRatingFilter
+        ? REVIEWS_DATA.filter((review) => review.rating === activeRatingFilter)
+        : [...REVIEWS_DATA];
+
+      expandedReviewCount = 0;
+      expandedReviewListNode.innerHTML = '';
+      loadMoreReviewsButton.classList.remove('hidden');
+      loadMoreReviewsButton.textContent = 'Load more reviews';
+
+      renderReviews(reviewCarouselNode, filteredReviews, 'carousel');
+      animateReviewContainer(reviewCarouselNode);
+
+      if (!expandedReviewsNode.classList.contains('hidden')) {
+        loadMoreReviews();
+        animateReviewContainer(expandedReviewListNode);
+      } else {
+        updateReviewCountChip();
+      }
+
+      updateFilterStatus();
+    };
+
+    const loadMoreReviews = () => {
+      const nextEnd = Math.min(expandedReviewCount + REVIEW_BATCH_SIZE, filteredReviews.length);
+      const nextBatch = filteredReviews.slice(expandedReviewCount, nextEnd);
+      const markup = nextBatch.map((review) => renderReviewCard(review, 'expanded')).join('');
+
+      expandedReviewListNode.insertAdjacentHTML('beforeend', markup);
+      expandedReviewCount = nextEnd;
+      updateReviewCountChip();
+
+      const allLoaded = expandedReviewCount >= filteredReviews.length;
+      loadMoreReviewsButton.classList.toggle('hidden', allLoaded);
+      if (allLoaded) {
+        loadMoreReviewsButton.textContent = 'All reviews loaded';
+      } else {
+        loadMoreReviewsButton.textContent = 'Load more reviews';
+      }
+
+      animateReviewContainer(expandedReviewListNode);
+    };
+
+    const toggleExpandedReviews = () => {
+      const isHidden = expandedReviewsNode.classList.contains('hidden');
+      if (isHidden) {
+        expandedReviewsNode.classList.remove('hidden');
+        seeMoreReviewsButton.textContent = 'Hide extra reviews';
+
+        if (expandedReviewCount === 0) {
+          loadMoreReviews();
+        }
+
+        expandedReviewsNode.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
+      expandedReviewsNode.classList.add('hidden');
+      seeMoreReviewsButton.textContent = 'See more reviews';
+    };
+
+    const initReviews = () => {
+      filterReviews(null);
+    };
 
     let cartQty = Number(localStorage.getItem(CART_STORAGE_KEY)) || 0;
 
@@ -852,6 +1255,30 @@
       openCart();
     };
 
+    window.trackMetaAddToCart = () => {
+      if (typeof fbq !== 'function') {
+        return;
+      }
+
+      fbq('track', 'AddToCart', {
+        content_name: 'HP ProBook 11 G2 x360',
+        value: 150000,
+        currency: 'NGN'
+      });
+    };
+
+    const trackMetaInitiateCheckout = () => {
+      if (typeof fbq !== 'function') {
+        return;
+      }
+
+      fbq('track', 'InitiateCheckout', {
+        content_name: 'HP ProBook 11 G2 x360',
+        value: 150000,
+        currency: 'NGN'
+      });
+    };
+
     const showOrderToast = (message) => {
       orderToastText.textContent = message;
       orderToast.classList.remove('hidden');
@@ -861,7 +1288,101 @@
       }, 5000);
     };
 
+    const mainVideo = document.getElementById('main-video');
+    const productGallery = document.getElementById('product-gallery');
+    const mainMediaShell = document.getElementById('main-media-shell');
+    const thumbnailStrip = document.getElementById('thumbnail-strip');
+    const mainImageCaption = document.getElementById('main-image-caption');
+
+    // Debug instrumentation for event routing around the media player.
+    const ENABLE_VIDEO_DEBUG = false;
+    if (ENABLE_VIDEO_DEBUG) {
+      const originalPreventDefault = Event.prototype.preventDefault;
+      const originalStopPropagation = Event.prototype.stopPropagation;
+      window.__videoDebugLog = [];
+
+      const pushDebug = (entry) => {
+        const stamped = { time: Date.now(), ...entry };
+        window.__videoDebugLog.push(stamped);
+        if (window.__videoDebugLog.length > 300) {
+          window.__videoDebugLog.shift();
+        }
+        console.log('[video-debug]', stamped);
+      };
+
+      Event.prototype.preventDefault = function patchedPreventDefault() {
+        this.__debugPreventDefaultCalled = true;
+        return originalPreventDefault.call(this);
+      };
+
+      Event.prototype.stopPropagation = function patchedStopPropagation() {
+        this.__debugStopPropagationCalled = true;
+        return originalStopPropagation.call(this);
+      };
+
+      const describeNode = (node) => {
+        if (!node || !node.nodeName) return 'unknown';
+        const id = node.id ? `#${node.id}` : '';
+        const classes = node.classList && node.classList.length
+          ? `.${Array.from(node.classList).join('.')}`
+          : '';
+        return `${node.nodeName.toLowerCase()}${id}${classes}`;
+      };
+
+      const watchedTypes = ['pointerdown', 'pointerup', 'mousedown', 'mouseup', 'click', 'touchstart', 'touchmove'];
+      const watchedNodes = [
+        { name: 'video', node: mainVideo },
+        { name: 'media-shell', node: mainMediaShell },
+        { name: 'thumbnail-strip', node: thumbnailStrip },
+        { name: 'document', node: document }
+      ];
+
+      watchedNodes.forEach(({ name, node }) => {
+        if (!node) return;
+        watchedTypes.forEach((type) => {
+          node.addEventListener(type, (event) => {
+            pushDebug({
+              listener: name,
+              phase: event.eventPhase,
+              type,
+              target: describeNode(event.target),
+              currentTarget: describeNode(event.currentTarget),
+              defaultPrevented: event.defaultPrevented,
+              preventDefaultCalled: !!event.__debugPreventDefaultCalled,
+              stopPropagationCalled: !!event.__debugStopPropagationCalled,
+              cancelBubble: event.cancelBubble
+            });
+          }, true);
+
+          node.addEventListener(type, (event) => {
+            pushDebug({
+              listener: name,
+              phase: event.eventPhase,
+              type,
+              target: describeNode(event.target),
+              currentTarget: describeNode(event.currentTarget),
+              defaultPrevented: event.defaultPrevented,
+              preventDefaultCalled: !!event.__debugPreventDefaultCalled,
+              stopPropagationCalled: !!event.__debugStopPropagationCalled,
+              cancelBubble: event.cancelBubble
+            });
+          }, false);
+        });
+      });
+    }
+
+    const stopVideo = () => {
+      if (!mainVideo.paused) mainVideo.pause();
+      mainVideo.classList.add('hidden');
+      productGallery.classList.remove('video-interaction-mode');
+      mainMediaShell.classList.remove('is-video-active');
+      mainImageButton.classList.remove('hidden');
+      mainImage.classList.remove('hidden');
+      if (mainImageCaption) mainImageCaption.classList.remove('hidden');
+    };
+
     const setMainImage = (button) => {
+      stopVideo();
       const { image, alt } = button.dataset;
       mainImage.src = image;
       mainImage.alt = alt;
@@ -869,9 +1390,34 @@
       button.classList.add('thumb-active');
     };
 
+    const setMainVideo = (button) => {
+      productGallery.classList.add('video-interaction-mode');
+      mainMediaShell.classList.add('is-video-active');
+      mainImageButton.classList.add('hidden');
+      mainVideo.classList.remove('hidden');
+      thumbnailButtons.forEach((thumb) => thumb.classList.remove('thumb-active'));
+      button.classList.add('thumb-active');
+    };
+
     thumbnailButtons.forEach((button) => {
-      button.addEventListener('click', () => setMainImage(button));
+      button.addEventListener('click', (event) => {
+        if (event.target.closest('video')) {
+          return;
+        }
+        if (button.dataset.video) {
+          setMainVideo(button);
+        } else {
+          setMainImage(button);
+        }
+      });
     });
+
+    const defaultVideoButton = thumbnailButtons.find((button) => button.dataset.video);
+    if (defaultVideoButton) {
+      setMainVideo(defaultVideoButton);
+      mainVideo.pause();
+      mainVideo.currentTime = 0;
+    }
 
     const openLightbox = (imageSrc, imageAlt) => {
       lightboxImage.src = imageSrc;
@@ -887,7 +1433,10 @@
       document.body.classList.remove('overflow-hidden');
     };
 
-    mainImageButton.addEventListener('click', () => openLightbox(mainImage.src, mainImage.alt));
+    mainImageButton.addEventListener('click', () => {
+      if (!mainVideo.classList.contains('hidden')) return;
+      openLightbox(mainImage.src, mainImage.alt);
+    });
     galleryCards.forEach((card) => {
       card.addEventListener('click', () => openLightbox(card.dataset.image, card.dataset.alt));
     });
@@ -963,7 +1512,7 @@
       }
     });
 
-    checkoutForm.addEventListener('submit', (event) => {
+    checkoutForm.addEventListener('submit', async (event) => {
       event.preventDefault();
 
       if (cartQty === 0) {
@@ -971,14 +1520,29 @@
         return;
       }
 
-      const formData = new FormData(checkoutForm);
-      const customerName = String(formData.get('fullName') || '').trim();
-      const phone = String(formData.get('phone') || '').trim();
-      const paymentMethod = String(formData.get('payment') || '').trim();
-      const paymentLabel = paymentMethod === 'card-payment' ? 'card payment' : 'bank transfer';
-      const orderRef = `ORD-${Date.now()}`;
+      trackMetaInitiateCheckout();
 
-      showOrderToast(`Thanks ${customerName}. Order ${orderRef} is confirmed for ${PRODUCT_NAME}. Next step: ${paymentLabel}. We will contact ${phone} shortly.`);
+      const formData = new FormData(checkoutForm);
+      formData.set('product', PRODUCT_NAME);
+      formData.set('quantity', String(cartQty));
+      formData.set('total', formatNaira(cartQty * PRODUCT_PRICE));
+
+      try {
+        const response = await fetch(checkoutForm.action, {
+          method: checkoutForm.method,
+          body: formData,
+          headers: {
+            Accept: 'application/json'
+          }
+        });
+
+        if (!response.ok) {
+          throw new Error('Formspree request failed');
+        }
+      } catch (error) {
+        showOrderToast('Unable to submit order right now. Please try again.');
+        return;
+      }
 
       cartQty = 0;
       saveCart();
@@ -986,22 +1550,57 @@
       checkoutForm.reset();
       closeCheckout();
       closeCart();
+      window.location.href = 'https://paystack.shop/pay/3y-cqkhkc5';
     });
 
-    const targetTime = Date.now() + 12 * 60 * 60 * 1000;
+    const OFFER_END_TIME_KEY = 'offerEndTime';
+    const OFFER_DURATION_MS = 24 * 60 * 60 * 1000;
+
+    const getOfferEndTime = () => {
+      const stored = Number(localStorage.getItem(OFFER_END_TIME_KEY));
+      const now = Date.now();
+
+      if (Number.isFinite(stored) && stored > now) {
+        return stored;
+      }
+
+      const nextEndTime = now + OFFER_DURATION_MS;
+      localStorage.setItem(OFFER_END_TIME_KEY, String(nextEndTime));
+      return nextEndTime;
+    };
+
+    let targetTime = getOfferEndTime();
 
     const updateCountdown = () => {
-      const remaining = Math.max(0, targetTime - Date.now());
+      const now = Date.now();
+
+      if (targetTime <= now) {
+        targetTime = getOfferEndTime();
+      }
+
+      const remaining = Math.max(0, targetTime - now);
       const hours = String(Math.floor(remaining / (1000 * 60 * 60))).padStart(2, '0');
       const minutes = String(Math.floor((remaining % (1000 * 60 * 60)) / (1000 * 60))).padStart(2, '0');
       const seconds = String(Math.floor((remaining % (1000 * 60)) / 1000)).padStart(2, '0');
       const formatted = `${hours}:${minutes}:${seconds}`;
 
       countdownNodes.forEach((node) => {
+        if (!node) return;
         node.textContent = formatted;
       });
     };
 
+    seeMoreReviewsButton.addEventListener('click', toggleExpandedReviews);
+    loadMoreReviewsButton.addEventListener('click', loadMoreReviews);
+    ratingFilterButtons.forEach((button) => {
+      button.addEventListener('click', () => {
+        const rating = Number(button.dataset.ratingFilter);
+        filterReviews(rating);
+      });
+    });
+    allReviewsFilterButton.addEventListener('click', () => filterReviews(null));
+
+    initReviews();
     updateCountdown();
     renderCart();
     setInterval(updateCountdown, 1000);
