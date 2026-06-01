@@ -927,8 +927,24 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     </div>
   </div>
 
+  <div id="success-modal" class="fixed inset-0 z-[85] hidden items-center justify-center bg-black/65 p-4">
+    <div class="w-full max-w-md rounded-[1.75rem] bg-white p-6 text-center shadow-2xl sm:p-8">
+      <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-accent/10 text-accent">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+      <p class="mt-5 text-xs font-semibold uppercase tracking-[0.18em] text-accent">Order received</p>
+      <h2 class="mt-2 text-2xl font-extrabold text-ink">Thank you for your order</h2>
+      <p class="mt-3 text-sm leading-6 text-neutral-600">Order received successfully. You will now be redirected to WhatsApp to confirm your order.</p>
+      <button id="continue-whatsapp" type="button" class="mt-6 inline-flex min-h-[52px] w-full items-center justify-center rounded-full bg-ink px-6 text-sm font-bold text-white transition hover:bg-neutral-800">
+        Continue to WhatsApp
+      </button>
+    </div>
+  </div>
+
   <div id="order-toast" class="fixed right-4 top-20 z-[90] hidden max-w-sm rounded-2xl border border-accent/20 bg-white p-4 shadow-soft">
-    <p class="text-sm font-bold text-ink">Order placed successfully</p>
+    <p id="order-toast-title" class="text-sm font-bold text-ink">Checkout issue</p>
     <p id="order-toast-text" class="mt-1 text-sm text-neutral-600"></p>
   </div>
 
@@ -947,6 +963,7 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     const lightboxClose = document.getElementById('lightbox-close');
     const countdownNodes = [document.getElementById('countdown'), document.getElementById('countdown-secondary')];
     const PRODUCT_NAME = 'Dell Latitude 3189';
+    const PRODUCT_SPECS = '4GB RAM, Intel Pentium, 128GB SSD';
     const PRODUCT_PRICE = 170000;
     const CART_STORAGE_KEY = 'dell-latitude-cart-qty';
     const cartDrawer = document.getElementById('cart-drawer');
@@ -966,7 +983,10 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     const cartIncreaseBtn = document.getElementById('cart-qty-increase');
     const cartRemoveBtn = document.getElementById('cart-remove');
     const checkoutFromCartBtn = document.querySelector('[data-action="checkout-from-cart"]');
+    const successModal = document.getElementById('success-modal');
+    const continueWhatsappButton = document.getElementById('continue-whatsapp');
     const orderToast = document.getElementById('order-toast');
+    const orderToastTitle = document.getElementById('order-toast-title');
     const orderToastText = document.getElementById('order-toast-text');
     const addToCartButtons = Array.from(document.querySelectorAll('[data-action="add-to-cart"]'));
     const checkoutButtons = Array.from(document.querySelectorAll('[data-action="checkout"]'));
@@ -987,6 +1007,10 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
     let expandedReviewCount = 0;
     let activeRatingFilter = null;
     let filteredReviews = [];
+    let purchaseTracked = false;
+    let whatsappRedirectUrl = '';
+    let whatsappRedirectTimer = null;
+    let whatsappRedirectStarted = false;
 
     const REVIEWS = [
       { name: 'Amaka E.', location: 'Lagos', date: '12 March 2026', rating: 5, text: 'Bought it for my daughter. Small but very handy, and it starts fast. Good for assignments and classes.', tags: ['Good for school work', 'Fast startup'], useCase: 'Used for school', helpful: 24 },
@@ -1309,7 +1333,66 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
       });
     };
 
-    const showOrderToast = (message) => {
+    const trackMetaPurchase = (cartTotal) => {
+      if (purchaseTracked || typeof fbq !== 'function') {
+        return;
+      }
+
+      purchaseTracked = true;
+      fbq('track', 'Purchase', {
+        content_name: PRODUCT_NAME,
+        value: cartTotal,
+        currency: 'NGN'
+      });
+    };
+
+    const buildWhatsAppUrl = (order) => {
+      const noteLine = order.orderNote ? `Note: ${order.orderNote}\n` : '';
+      const message = `Hello, I just placed an order for the ${PRODUCT_NAME}.
+
+Order Details:
+Product: ${PRODUCT_NAME}
+Specs: ${PRODUCT_SPECS}
+Quantity: ${order.quantity}
+Total: ${order.total}
+
+Customer Details:
+Name: ${order.fullName}
+Email: ${order.email}
+Phone: ${order.phone}
+Address: ${order.address}
+State: ${order.state}
+${noteLine}
+Please confirm my order.`;
+
+      return `https://wa.me/2347026240910?text=${encodeURIComponent(message)}`;
+    };
+
+    const redirectToWhatsApp = () => {
+      if (!whatsappRedirectUrl || whatsappRedirectStarted) {
+        return;
+      }
+
+      whatsappRedirectStarted = true;
+      window.location.href = whatsappRedirectUrl;
+    };
+
+    const showSuccessModal = (url) => {
+      whatsappRedirectUrl = url;
+      whatsappRedirectStarted = false;
+      successModal.classList.remove('hidden');
+      successModal.classList.add('flex');
+      document.body.classList.add('overflow-hidden');
+
+      if (whatsappRedirectTimer) {
+        window.clearTimeout(whatsappRedirectTimer);
+      }
+
+      whatsappRedirectTimer = window.setTimeout(redirectToWhatsApp, 1800);
+    };
+
+    const showOrderToast = (message, title = 'Checkout issue') => {
+      orderToastTitle.textContent = title;
       orderToastText.textContent = message;
       orderToast.classList.remove('hidden');
 
@@ -1556,17 +1639,31 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
       trackMetaInitiateCheckout();
 
       // Provide a smooth UX: disable the submit button and show a loading state
-      const originalBtnText = submitButton ? submitButton.textContent : '';
       if (submitButton) {
         submitButton.disabled = true;
-        submitButton.textContent = 'Placing...';
+        submitButton.textContent = 'Placing Order...';
         submitButton.setAttribute('aria-busy', 'true');
       }
 
+      const submittedQty = cartQty;
+      const submittedTotalValue = submittedQty * PRODUCT_PRICE;
+      const submittedTotal = formatNaira(submittedTotalValue);
       const formData = new FormData(checkoutForm);
       formData.set('product', PRODUCT_NAME);
-      formData.set('quantity', String(cartQty));
-      formData.set('total', formatNaira(cartQty * PRODUCT_PRICE));
+      formData.set('specs', PRODUCT_SPECS);
+      formData.set('quantity', String(submittedQty));
+      formData.set('total', submittedTotal);
+
+      const orderDetails = {
+        quantity: submittedQty,
+        total: submittedTotal,
+        fullName: String(formData.get('fullName') || '').trim(),
+        email: String(formData.get('email') || '').trim(),
+        phone: String(formData.get('phone') || '').trim(),
+        address: String(formData.get('address') || '').trim(),
+        state: String(formData.get('state') || '').trim(),
+        orderNote: String(formData.get('orderNote') || '').trim()
+      };
 
       try {
         const response = await fetch(checkoutForm.action, {
@@ -1584,23 +1681,25 @@ src="https://www.facebook.com/tr?id=1908689133025013&ev=PageView&noscript=1"/>
         showOrderToast('Unable to submit order right now. Please try again.');
         if (submitButton) {
           submitButton.disabled = false;
-          submitButton.textContent = originalBtnText || 'Place Order';
+          submitButton.textContent = 'Place Order';
           submitButton.removeAttribute('aria-busy');
         }
         return;
       }
 
-      // Successful submission — clear cart, reset form and redirect to order confirmation
+      trackMetaPurchase(submittedTotalValue);
+      const whatsappUrl = buildWhatsAppUrl(orderDetails);
+
       cartQty = 0;
       saveCart();
       renderCart();
       checkoutForm.reset();
       closeCheckout();
       closeCart();
-      // If running locally via file:// use the local thankyou page, otherwise use live clean URL
-      const redirectTarget = window.location.protocol === 'file:' ? 'thankyou.html' : '/dell/thankyou';
-      window.location.href = redirectTarget;
+      showSuccessModal(whatsappUrl);
     });
+
+    continueWhatsappButton.addEventListener('click', redirectToWhatsApp);
 
     const OFFER_END_TIME_KEY = 'offerEndTime';
     const OFFER_DURATION_MS = 24 * 60 * 60 * 1000;
